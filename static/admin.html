@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tu zini?">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <title>Tu zini? — Administrēšana</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <h1>Administrēšana</h1>
+    <div class="spacer"></div>
+    <a href="/" class="btn small primary play-link" data-icon="play">Spēlēt</a>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="cards" data-icon="cards" role="tab"><span>Kārtis</span></button>
+    <button data-tab="categories" data-icon="tag" role="tab"><span>Kategorijas</span></button>
+    <button data-tab="import" data-icon="upload" role="tab"><span>Imports</span></button>
+  </nav>
+
+  <main>
+    <!-- Cards -->
+    <section id="tab-cards" class="tab">
+      <div class="search-bar">
+        <input id="search" type="search" placeholder="Meklēt jautājumā, mājienos, atbildē…" enterkeyhint="search" autocomplete="off">
+        <div class="filters">
+          <select id="cat-filter" aria-label="Kategorija"></select>
+          <div id="seen-filter" class="segmented" role="group" aria-label="Statuss">
+            <button data-v="" class="on">Visas</button>
+            <button data-v="no">Kavā</button>
+            <button data-v="yes">Redzētās</button>
+          </div>
+        </div>
+      </div>
+      <p id="cards-count" class="muted small list-meta"></p>
+      <ul id="cards" class="list"></ul>
+      <button id="more" class="btn more" hidden>Rādīt vairāk</button>
+    </section>
+
+    <!-- Categories -->
+    <section id="tab-categories" class="tab" hidden>
+      <p class="muted small list-meta">Kategorijas tiek izveidotas automātiski, pievienojot kārtis. Nosaukumu un krāsu var mainīt šeit — izmaiņas saglabājas uzreiz.</p>
+      <ul id="categories" class="list"></ul>
+    </section>
+
+    <!-- Import -->
+    <section id="tab-import" class="tab" hidden>
+      <div class="panel">
+        <h2>Importēt kārtis no CSV</h2>
+        <label class="drop" id="csv-drop">
+          <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+          <span class="drop-ico" data-icon="upload"></span>
+          <strong>Izvēlēties CSV failu</strong>
+          <span class="muted small">vai ievelc to šeit</span>
+        </label>
+        <div id="import-result"></div>
+        <details>
+          <summary>CSV formāts</summary>
+          <ul class="format">
+            <li>Obligātās kolonnas: <code>category</code>, <code>question</code>, <code>answer</code>.</li>
+            <li>Neobligātās: <code>question_image</code>, <code>hint1</code>, <code>hint1_image</code>, <code>hint2</code>, <code>hint2_image</code>, <code>hint3</code>, <code>hint3_image</code>, <code>answer_image</code>, <code>id</code>.</li>
+            <li>Attēli var būt URL vai zemāk augšupielādētu failu nosaukumi.</li>
+            <li>Rinda ar <code>id</code> atjaunina esošo kārti — tā var eksportēt, labot un importēt atpakaļ.</li>
+            <li>Rindas, kas sakrīt ar esošu kārti, tiek izlaistas. Ja kāda rinda ir kļūdaina, netiek importēts nekas.</li>
+          </ul>
+        </details>
+        <div class="links">
+          <a class="btn small" href="/static/sample.csv" download>Lejupielādēt paraugu</a>
+          <a class="btn small" href="/api/export">Eksportēt visas kārtis</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Augšupielādēt attēlus</h2>
+        <p class="muted small">Pēc augšupielādes CSV failā izmanto faila nosaukumu, piem., <code>eiffel.jpg</code>.</p>
+        <label class="drop" id="img-drop">
+          <input type="file" id="img-files" accept="image/*" multiple hidden>
+          <span class="drop-ico" data-icon="image"></span>
+          <strong>Izvēlēties attēlus</strong>
+          <span class="muted small">vai ievelc tos šeit</span>
+        </label>
+        <ul id="upload-result" class="uploads"></ul>
+      </div>
+    </section>
+  </main>
+
+  <button id="fab" class="fab" data-icon="plus" aria-label="Jauna kārts" title="Jauna kārts"></button>
+
+  <dialog id="editor" class="editor">
+    <form id="card-form" novalidate>
+      <header class="editor-head">
+        <button type="button" id="cancel" class="link-btn">Atcelt</button>
+        <h2 id="editor-title">Jauna kārts</h2>
+        <button type="submit" class="link-btn strong">Saglabāt</button>
+      </header>
+      <div class="editor-body">
+        <label class="field">
+          <span>Kategorija</span>
+          <input name="category" list="cat-options" autocomplete="off" placeholder="piem., Vēsture">
+        </label>
+        <datalist id="cat-options"></datalist>
+
+        <div class="group">
+          <label class="field"><span>Jautājums</span><textarea name="question" rows="2" placeholder="Jautājuma teksts"></textarea></label>
+          <div class="img-field" data-name="question_image"></div>
+        </div>
+
+        <div id="hint-fields"></div>
+
+        <div class="group answer-group">
+          <label class="field"><span>Atbilde</span><textarea name="answer" rows="2" placeholder="Pareizā atbilde"></textarea></label>
+          <div class="img-field" data-name="answer_image"></div>
+        </div>
+
+        <p id="editor-error" class="error" role="alert"></p>
+        <div id="editor-extra" class="editor-extra"></div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

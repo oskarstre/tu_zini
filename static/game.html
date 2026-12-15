@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111216">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tu zini?">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <title>Tu zini?</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/game.css">
+</head>
+<body class="game">
+  <header class="topbar">
+    <div class="brand">Tu zini<span>?</span></div>
+    <button id="cat-btn" class="pill" aria-haspopup="dialog"></button>
+    <div class="spacer"></div>
+    <button id="fullscreen" class="icon-btn desktop-only" data-icon="fullscreen" title="Pilnekrāns (F)" aria-label="Pilnekrāns"></button>
+    <a href="/admin" class="icon-btn" data-icon="settings" title="Administrēšana" aria-label="Administrēšana"></a>
+  </header>
+
+  <main id="stage"></main>
+
+  <footer class="controls">
+    <button id="back" class="icon-btn big" data-icon="undo" title="Atpakaļ (←)" aria-label="Atpakaļ"></button>
+    <button id="step" class="btn primary main-btn">Vilkt kārti</button>
+    <button id="new" class="icon-btn big" data-icon="skip" title="Jauna kārts (N)" aria-label="Jauna kārts"></button>
+  </footer>
+  <div class="keys desktop-only">Atstarpe / → atklāt nākamo · ← atpakaļ · N jauna kārts · F pilnekrāns</div>
+
+  <dialog id="cat-sheet" class="sheet">
+    <div class="grabber"></div>
+    <h2>Kategorijas</h2>
+    <p class="muted small sheet-hint">Kārtis tiek vilktas tikai no izvēlētajām kategorijām.</p>
+    <div id="cat-list" class="cat-list"></div>
+    <div class="sheet-actions">
+      <button id="cat-all" class="btn">Visas</button>
+      <button id="cat-done" class="btn primary">Gatavs</button>
+    </div>
+  </dialog>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/game.js"></script>
+</body>
+</html>
